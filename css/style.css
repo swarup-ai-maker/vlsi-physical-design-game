@@ -25,6 +25,7 @@ header { display:flex; flex-wrap:wrap; justify-content:space-between; align-item
 body[data-screen=title] #title, body[data-screen=win] #win { display:flex; align-items:center; max-width:none; margin:0; background:linear-gradient(90deg,#120a26f2 0,#120a26b0 38%,#120a2600 66%); }
 .intro { max-width:600px; } .menu { display:grid; gap:10px; width:min(360px,100%); margin-bottom:18px; } .menu button { text-align:left; font-size:20px; min-height:56px; }
 #best:empty { display:none; } #best { font-weight:700; } .how { font-size:16px; } .by { font-size:18px; margin:0; } .by b { color:var(--gold); }
+#title .by { font-size:22px; font-weight:700; margin:0 0 12px; }
 
 body[data-screen=film] #film { display:flex; flex-direction:column; justify-content:space-between; max-width:none; margin:0; padding:0; } body[data-screen=film] { overflow:hidden; }
 .cine { background:#05020c; padding:12px max(16px,4vw); display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:11vh; } .cine .row { margin:0; } .cine.top span:first-child { font-weight:700; color:var(--gold); }
