@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tapeout Quest</title>
+<meta name="description" content="Learn VLSI physical design by playing: take one chip from netlist to tapeout in nine stages.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f8bd13'/%3E%3Crect x='8' y='8' width='16' height='16' rx='2' fill='%231f1530'/%3E%3Cpath d='M12 2v5M20 2v5M12 25v5M20 25v5M2 12h5M2 20h5M25 12h5M25 20h5' stroke='%231f1530' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="title">
+
+<!-- Start screen -->
+<section id="title" class="screen">
+  <div class="intro">
+    <h1>Tapeout Quest</h1>
+    <p class="lead">Take one chip from netlist to tapeout. Nine stages, three respins, and the whole of VLSI physical design learnt on the way.</p>
+    <fieldset id="diffs"><legend>Choose your level</legend>
+      <label><input type="radio" name="diff" id="d-intern" value="intern" checked><span>Intern<small>More time, slower hazards</small></span></label>
+      <label><input type="radio" name="diff" id="d-engineer" value="engineer"><span>Engineer<small>The standard schedule</small></span></label>
+      <label><input type="radio" name="diff" id="d-lead" value="lead"><span>Lead<small>Tight schedule, corrupt files look clean</small></span></label>
+    </fieldset>
+    <div class="row">
+      <button id="b-start" class="main">Start game</button>
+      <button id="b-continue" hidden>Continue</button>
+      <button id="b-practice">Practice any stage</button>
+      <button id="b-book">Handbook</button>
+    </div>
+    <p id="best"></p>
+    <p class="how">Play with a keyboard, mouse or touch. Arrow keys move, <kbd>Space</kbd> acts, <kbd>P</kbd> pauses, <kbd>M</kbd> mutes. Each stage opens with a short lesson and ends with a quiz.</p>
+  </div>
+  <canvas id="poster" role="img" aria-label="A cleanroom engineer in a white suit beside a large silicon wafer"></canvas>
+</section>
+
+<!-- Stage map -->
+<section id="map" class="screen">
+  <header><h2 id="map-h">Your chip</h2><button data-go="title">Main menu</button></header>
+  <div class="mapgrid"><ol id="stages"></ol><figure><canvas id="chip" role="img" aria-label="Your chip so far"></canvas><figcaption id="chip-cap"></figcaption></figure></div>
+</section>
+
+<!-- Lesson before a stage -->
+<section id="brief" class="screen">
+  <header><h2 id="br-h"></h2><button data-go="map">Stage map</button></header>
+  <div class="briefgrid">
+    <div><p id="br-what" class="lead"></p><dl id="br-ideas"></dl></div>
+    <aside><h3>Your job</h3><p id="br-goal" class="goal"></p><p id="br-play"></p><button id="b-play" class="main">Start stage</button></aside>
+  </div>
+</section>
+
+<!-- Playing -->
+<section id="play" class="screen">
+  <div class="hud">
+    <strong id="h-name"></strong>
+    <span class="stat">Respins <b id="h-lives"></b></span>
+    <span class="stat">Score <b id="h-score">0</b></span>
+    <span class="grow"></span>
+    <button id="b-mute" aria-pressed="false">Sound on</button><button id="b-pause">Pause</button>
+  </div>
+  <div class="time"><i id="h-bar"></i><span id="h-time"></span></div>
+  <div class="playgrid">
+    <div class="stagewrap">
+      <canvas id="board" tabindex="0" aria-label="Game board"></canvas>
+      <div id="modal" hidden><div role="dialog" aria-modal="true" aria-labelledby="m-h"><h3 id="m-h"></h3><p id="m-p"></p><div class="row" id="m-b"></div></div></div>
+    </div>
+    <aside>
+      <div id="say"><canvas id="face" width="112" height="112" aria-hidden="true"></canvas><p id="say-t" aria-live="polite"></p></div>
+      <div id="tools"></div>
+      <ul id="meters"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- Stage result and quiz -->
+<section id="result" class="screen">
+  <header><h2 id="r-h"></h2><div id="r-stars"></div></header>
+  <div class="briefgrid">
+    <div><p id="r-msg" class="lead"></p><div id="quiz"></div></div>
+    <aside><h3>Stage score</h3><table id="r-table"></table><h3>On a real project</h3><p id="r-real"></p><p id="r-tools" class="small"></p><button id="b-next" class="main">Continue</button></aside>
+  </div>
+</section>
+
+<!-- Game over -->
+<section id="over" class="screen">
+  <div class="center"><h1>Project cancelled</h1><p id="o-msg" class="lead"></p>
+    <dl class="big"><div><dt>Final score</dt><dd id="o-score"></dd></div><div><dt>Highest score</dt><dd id="o-best"></dd></div></dl>
+    <div class="row"><button id="b-again" class="main">Restart from stage 1</button><button id="b-retry">Retry this stage for half your score</button><button data-go="title">Main menu</button></div></div>
+</section>
+
+<!-- Victory -->
+<section id="win" class="screen">
+  <canvas id="wafer" role="img" aria-label="A finished wafer covered in copies of your chip"></canvas>
+  <div class="intro"><h1>Tapeout complete</h1><p id="w-msg" class="lead"></p>
+    <dl class="big"><div><dt>Final score</dt><dd id="w-score"></dd></div><div><dt>Highest score</dt><dd id="w-best"></dd></div><div><dt>Stars</dt><dd id="w-stars"></dd></div><div><dt>Quiz</dt><dd id="w-quiz"></dd></div></dl>
+    <div class="row"><button id="b-replay" class="main">Play again</button><button data-go="map">See your chip</button><button data-go="title">Main menu</button></div></div>
+</section>
+
+<!-- Handbook -->
+<section id="book" class="screen">
+  <header><h2>Handbook</h2><button data-go="title">Main menu</button></header>
+  <p class="lead">The physical design flow in order. Each step uses the result of the one before it.</p>
+  <div id="pages"></div>
+</section>
+
+<noscript>This game needs JavaScript. Please turn it on in your browser settings.</noscript>
+<script src="js/content.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/stages/1-import.js"></script>
+<script src="js/stages/2-floorplan.js"></script>
+<script src="js/stages/3-power.js"></script>
+<script src="js/stages/4-placement.js"></script>
+<script src="js/stages/5-cts.js"></script>
+<script src="js/stages/6-routing.js"></script>
+<script src="js/stages/7-timing.js"></script>
+<script src="js/stages/8-verify.js"></script>
+<script src="js/stages/9-tapeout.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

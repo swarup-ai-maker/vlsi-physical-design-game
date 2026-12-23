@@ -1,0 +1,13 @@
+{
+  "name": "vlsi-physical-design-game",
+  "version": "2.0.0",
+  "description": "Tapeout Quest: a browser game that teaches VLSI physical design from zero",
+  "author": "Swarup Kar",
+  "private": true,
+  "scripts": {
+    "start": "npx http-server . -p 8080 -c-1",
+    "test": "node tests/scenarios.js http://localhost:8080/",
+    "test:career": "node tests/playthrough.js http://localhost:8080/"
+  },
+  "devDependencies": { "http-server": "^14.1.1", "playwright": "^1.63.0" }
+}

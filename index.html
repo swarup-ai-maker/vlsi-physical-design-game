@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tapeout Quest</title>
+<meta name="description" content="Learn VLSI physical design by playing: build three chips and rise to Master Physical Designer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f8bd13'/%3E%3Crect x='8' y='8' width='16' height='16' rx='2' fill='%231f1530'/%3E%3Cpath d='M12 2v5M20 2v5M12 25v5M20 25v5M2 12h5M2 20h5M25 12h5M25 20h5' stroke='%231f1530' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="title">
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="glow" aria-hidden="true"></canvas>
+
+<!-- Start screen -->
+<section id="title" class="screen">
+  <div class="intro">
+    <h1>Tapeout Quest</h1>
+    <p class="lead">Start with zero knowledge. Build three chips. Rise from New Joiner to Master Physical Designer.</p>
+    <div class="menu">
+      <button id="b-continue" class="main" hidden>Continue</button>
+      <button id="b-start" class="main">Start your career</button>
+      <button id="b-practice">Choose any mission</button>
+      <button id="b-book">Lessons and word book</button>
+    </div>
+    <p id="best"></p>
+    <p class="how">Play with keyboard, mouse or touch. <kbd>P</kbd> pause, <kbd>M</kbd> sound. Best with headphones.</p>
+    <p class="by">Developer: <b>Swarup Kar</b></p>
+  </div>
+</section>
+
+<!-- 3D film -->
+<section id="film" class="screen">
+  <div class="cine top"><span id="f-name"></span><span class="row"><button id="b-voice"></button><button id="b-skip">Skip film</button></span></div>
+  <canvas id="flat" hidden></canvas>
+  <div class="cine low"><p id="f-text" aria-live="polite"></p><i id="f-dots"></i></div>
+</section>
+
+<!-- Career map -->
+<section id="map" class="screen">
+  <header><div><h2 id="map-h">Your career</h2><p id="map-p"></p></div><button data-go="title">Main menu</button></header>
+  <div class="ladder" id="ladder"></div>
+  <div id="chips"></div>
+</section>
+
+<!-- Lesson before a mission -->
+<section id="brief" class="screen">
+  <header><h2 id="br-h"></h2><span class="row"><button id="b-film">Watch the film again</button><button data-go="map">Career map</button></span></header>
+  <div class="briefgrid">
+    <div class="panel"><p id="br-what" class="lead"></p><h3>New words</h3><dl id="br-words"></dl></div>
+    <aside class="panel"><h3>Your job</h3><p id="br-goal" class="goal"></p><p id="br-play"></p><button id="b-play" class="main">Start mission</button></aside>
+  </div>
+</section>
+
+<!-- Playing -->
+<section id="play" class="screen">
+  <div class="hud">
+    <strong id="h-name"></strong>
+    <span class="stat">Lives <b id="h-lives"></b></span>
+    <span class="stat">Score <b id="h-score">0</b></span>
+    <span class="grow"></span>
+    <span class="stat" id="h-rank"></span><button id="b-mute" aria-pressed="false">Sound on</button><button id="b-pause">Pause</button>
+  </div>
+  <div class="time"><i id="h-bar"></i><span id="h-time"></span></div>
+  <div class="playgrid">
+    <div class="stagewrap">
+      <canvas id="board" tabindex="0" aria-label="Game board"></canvas>
+      <div id="modal" hidden><div role="dialog" aria-modal="true" aria-labelledby="m-h"><h3 id="m-h"></h3><p id="m-p"></p><div class="row" id="m-b"></div></div></div>
+    </div>
+    <aside>
+      <div id="say"><canvas id="face" width="112" height="112" aria-hidden="true"></canvas><p id="say-t" aria-live="polite"></p></div>
+      <div id="tools"></div>
+      <ul id="meters"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- Mission result and quiz -->
+<section id="result" class="screen">
+  <header><h2 id="r-h"></h2><div id="r-stars"></div></header>
+  <div class="briefgrid">
+    <div><p id="r-msg" class="lead"></p><div id="quiz"></div></div>
+    <aside class="panel"><h3>Score</h3><table id="r-table"></table><h3>In a real company</h3><p id="r-real"></p><p id="r-tools" class="small"></p><button id="b-next" class="main">Continue</button></aside>
+  </div>
+</section>
+
+<!-- New rank -->
+<section id="rank" class="screen"><div class="rankbox"><p id="k-old"></p><h1 id="k-name"></h1><p id="k-msg" class="lead"></p><button id="b-rank" class="main">Continue</button></div></section>
+
+<!-- Master exam -->
+<section id="exam" class="screen">
+  <header><h2>Master exam</h2><strong id="x-n"></strong></header>
+  <div class="time"><i id="x-bar"></i></div>
+  <div id="x-q" class="panel"></div>
+</section>
+
+<!-- Game over -->
+<section id="over" class="screen">
+  <div class="center panel"><h1>Game over</h1><p id="o-msg" class="lead"></p>
+    <dl class="big"><div><dt>Final score</dt><dd id="o-score"></dd></div><div><dt>Highest score</dt><dd id="o-best"></dd></div></dl>
+    <div class="row"><button id="b-retry" class="main">Try this mission again</button><button id="b-again">Restart the career</button><button data-go="title">Main menu</button></div></div>
+</section>
+
+<!-- The end -->
+<section id="win" class="screen">
+  <div class="intro"><h1>Master Physical Designer</h1><p id="w-msg" class="lead"></p>
+    <dl class="big"><div><dt>Final score</dt><dd id="w-score"></dd></div><div><dt>Highest score</dt><dd id="w-best"></dd></div><div><dt>Stars</dt><dd id="w-stars"></dd></div><div><dt>Quiz</dt><dd id="w-quiz"></dd></div></dl>
+    <div class="row"><button id="b-replay" class="main">Play again</button><button data-go="map">See your career</button></div>
+    <p class="by">Game developer: <b>Swarup Kar</b>. Made with Three.js.</p></div>
+</section>
+
+<!-- Lessons and word book -->
+<section id="book" class="screen">
+  <header><h2>Lessons and word book</h2><button data-go="title">Main menu</button></header>
+  <label for="find">Search a word</label><input id="find" type="search" placeholder="for example: skew" autocomplete="off">
+  <dl id="words" class="panel"></dl>
+  <h2 class="sub">All lessons</h2><div id="pages"></div>
+</section>
+
+<noscript>This game needs JavaScript. Please turn it on in your browser settings.</noscript>
+<script src="js/content.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/film.js"></script>
+<script src="js/stages/1-import.js"></script>
+<script src="js/stages/2-floorplan.js"></script>
+<script src="js/stages/3-power.js"></script>
+<script src="js/stages/4-placement.js"></script>
+<script src="js/stages/5-cts.js"></script>
+<script src="js/stages/6-routing.js"></script>
+<script src="js/stages/7-timing.js"></script>
+<script src="js/stages/8-verify.js"></script>
+<script src="js/stages/9-tapeout.js"></script>
+<script src="js/stages/0-school.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
